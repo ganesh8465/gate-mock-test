@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>GATE CS Mock Test</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#222;background:#f4f6f9}
+button{font:inherit;cursor:pointer}
+.hide{display:none!important}
+header{background:#1f3b63;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header h1{font-size:17px;margin:0}
+.card{max-width:420px;margin:60px auto;background:#fff;border:1px solid #cfd6e0;border-radius:6px;padding:26px}
+.card h2{margin-top:0;color:#1f3b63}
+.card label{display:block;margin:14px 0 4px;font-weight:bold}
+.card input{width:100%;padding:9px;border:1px solid #aab4c3;border-radius:4px;font-size:15px}
+.btn{background:#2a6fdb;color:#fff;border:0;border-radius:4px;padding:9px 16px}
+.btn.grey{background:#e6e9ee;color:#222;border:1px solid #b9c1cc}
+.btn.green{background:#2e8b3d}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.err{color:#c0262d;margin-top:10px;min-height:18px}
+.instr{max-width:900px;margin:20px auto;background:#fff;border:1px solid #cfd6e0;padding:20px 28px;line-height:1.55}
+.instr h2{color:#1f3b63}
+/* exam */
+#exam{display:grid;grid-template-columns:1fr 300px;height:calc(100vh - 48px)}
+.topbar{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#e9eef5;border-bottom:1px solid #cfd6e0;flex-wrap:wrap}
+.tab{padding:6px 14px;border:1px solid #9fb0c8;background:#fff;border-radius:3px}
+.tab.on{background:#2a6fdb;color:#fff;border-color:#2a6fdb}
+.timer{margin-left:auto;font-weight:bold;font-size:16px}
+.timer.low{color:#c0262d}
+.left{display:flex;flex-direction:column;min-width:0}
+.qhead{display:flex;justify-content:space-between;padding:8px 14px;border-bottom:1px solid #ddd;background:#fff;font-weight:bold}
+.qbody{flex:1;overflow:auto;padding:16px 20px;background:#fff;line-height:1.6}
+.qbody pre{background:#f3f5f8;border:1px solid #dde2ea;padding:10px;border-radius:4px;overflow:auto;font-size:14px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;margin:6px 0;border:1px solid #e0e4ea;border-radius:4px;cursor:pointer}
+.opt:hover{background:#f5f8fd}
+.opt input{margin-top:4px}
+.nat input{font-size:18px;padding:8px;width:220px;border:1px solid #8a97aa;background:#fbfcfe}
+.keypad{display:grid;grid-template-columns:repeat(3,62px);gap:6px;margin-top:10px}
+.keypad button{padding:9px 0;border:1px solid #b9c1cc;background:#f2f4f7;border-radius:3px}
+.keypad .wide{grid-column:span 3}
+.actions{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #ddd;background:#f8f9fb;flex-wrap:wrap}
+.actions .push{margin-left:auto}
+.right{border-left:1px solid #cfd6e0;background:#fff;display:flex;flex-direction:column;min-height:0}
+.cand{display:flex;gap:10px;align-items:center;padding:10px;border-bottom:1px solid #ddd}
+.avatar{width:46px;height:52px;background:#d5dce6;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px;font-size:12px;border-bottom:1px solid #ddd}
+.legend div{display:flex;align-items:center;gap:6px}
+.pal{flex:1;overflow:auto;padding:10px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-content:start}
+.pal h4{grid-column:1/-1;margin:2px 0;font-size:13px;color:#1f3b63}
+.q{width:40px;height:34px;border:1px solid #9aa5b5;display:flex;align-items:center;justify-content:center;font-size:13px;position:relative;background:#eceff3;color:#222;border-radius:3px;padding:0}
+.q.na{background:#d9342b;color:#fff;border-color:#b02a22;border-radius:12px 12px 3px 3px}
+.q.a{background:#2e9b45;color:#fff;border-color:#237a36;border-radius:3px 3px 12px 12px}
+.q.mr{background:#6a3fa0;color:#fff;border-color:#55308a;border-radius:50%}
+.q.amr{background:#6a3fa0;color:#fff;border-color:#55308a;border-radius:50%}
+.q.amr::after{content:"✓";position:absolute;right:-4px;bottom:-4px;background:#2e9b45;color:#fff;border-radius:50%;font-size:10px;width:14px;height:14px;line-height:14px;text-align:center}
+.q.cur{outline:3px solid #f0a500}
+.sub{padding:10px;border-top:1px solid #ddd}
+.sub .btn{width:100%}
+/* modals */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:10}
+.box{background:#fff;border-radius:6px;padding:20px;max-width:640px;width:92%;max-height:90vh;overflow:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #d3d9e2;padding:6px 8px;text-align:left;font-size:14px}
+th{background:#eef2f7}
+/* calculator */
+#calc{position:fixed;top:90px;left:40px;width:330px;background:#eef1f5;border:1px solid #8a97aa;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:9}
+#calc .ttl{background:#1f3b63;color:#fff;padding:6px 10px;display:flex;justify-content:space-between;cursor:move;border-radius:6px 6px 0 0}
+#calc .ttl button{background:none;border:0;color:#fff;font-size:16px}
+#cexpr{width:100%;min-height:22px;padding:4px 8px;text-align:right;color:#555;font-size:13px;word-break:break-all}
+#cout{width:100%;padding:4px 8px 8px;text-align:right;font-size:22px;font-weight:bold}
+.cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px}
+.cgrid button{padding:8px 0;border:1px solid #b5bfcc;background:#fff;border-radius:3px;font-size:13px}
+.cgrid .op{background:#dde5f0}
+.cgrid .eq{background:#2a6fdb;color:#fff}
+/* results */
+.res{max-width:1100px;margin:20px auto;padding:0 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.kpi{background:#fff;border:1px solid #cfd6e0;border-radius:6px;padding:12px}
+.kpi b{display:block;font-size:24px;color:#1f3b63}
+.ok{color:#237a36;font-weight:bold}.bad{color:#c0262d;font-weight:bold}.mut{color:#777}
+details{background:#fff;border:1px solid #cfd6e0;border-radius:6px;margin:8px 0;padding:8px 12px}
+summary{cursor:pointer}
+@media (max-width:800px){#exam{grid-template-columns:1fr;height:auto}.right{border-left:0;border-top:1px solid #cfd6e0}}
+</style>
+</head>
+<body>
+<header><h1 id="hdrTitle">GATE — Computer Science &amp; Information Technology (CS) · Mock Test</h1><span id="hdrRight"></span></header>
+
+<!-- 1. Login -->
+<section id="login" class="card">
+  <h2>Candidate Login</h2>
+  <form id="loginForm">
+    <label for="uid">Candidate ID</label><input id="uid" autocomplete="username" required>
+    <label for="pwd">Password</label><input id="pwd" type="password" autocomplete="current-password" required>
+    <div class="err" id="loginErr" role="alert"></div>
+    <button class="btn" id="loginBtn" style="width:100%;margin-top:8px">Sign In</button>
+  </form>
+</section>
+
+<!-- 2. Instructions -->
+<section id="instr" class="instr hide">
+  <h2>General Instructions</h2>
+  <p id="testName"></p>
+  <ol>
+    <li>Total duration: <b>180 minutes</b>. The clock on the top right shows the time left. When it reaches zero the test is <b>submitted automatically</b>.</li>
+    <li>The paper has <b>65 questions for 100 marks</b>: General Aptitude (10 questions, 15 marks) and Technical (55 questions, 85 marks).</li>
+    <li>Question types:
+      <ul>
+        <li><b>MCQ</b>: one correct option. A wrong answer costs <b>1/3 mark</b> on a 1-mark question and <b>2/3 mark</b> on a 2-mark question.</li>
+        <li><b>MSQ</b>: one or more correct options. You must choose all correct options and no wrong ones. No negative marking, no partial marks.</li>
+        <li><b>NAT</b>: type a number using the on-screen keypad. No negative marking.</li>
+      </ul></li>
+    <li>The question palette on the right shows each question's status:
+      <div class="legend" style="border:0;max-width:520px">
+        <div><span class="q">1</span> Not visited</div><div><span class="q na">2</span> Not answered</div>
+        <div><span class="q a">3</span> Answered</div><div><span class="q mr">4</span> Marked for review (not answered)</div>
+        <div><span class="q amr">5</span> Answered &amp; marked for review (<b>will be evaluated</b>)</div>
+      </div></li>
+    <li>Your answer is saved <b>only</b> when you click <b>Save &amp; Next</b> or <b>Mark for Review &amp; Next</b>. If you jump to another question from the palette without saving, the selection is lost.</li>
+    <li>Use the on-screen <b>Calculator</b>. Keep paper and pen for rough work.</li>
+    <li>If the page is closed by mistake, sign in again on the same device and the test resumes with the clock still running.</li>
+  </ol>
+  <label><input type="checkbox" id="agree"> I have read and understood the instructions.</label>
+  <p><button class="btn" id="beginBtn" disabled>I am ready to begin</button></p>
+</section>
+
+<!-- 3. Exam -->
+<div id="examWrap" class="hide">
+  <div class="topbar">
+    <button class="tab" data-sec="GA">General Aptitude</button>
+    <button class="tab" data-sec="CS">Technical (CS)</button>
+    <button class="btn grey" id="calcBtn">🖩 Calculator</button>
+    <button class="btn grey" id="instrBtn">Instructions</button>
+    <span class="timer" id="timer" aria-live="off">Time Left: --:--:--</span>
+  </div>
+  <div id="exam">
+    <div class="left">
+      <div class="qhead"><span id="qno"></span><span id="qmeta"></span></div>
+      <div class="qbody" id="qbody"></div>
+      <div class="actions">
+        <button class="btn grey" id="markBtn">Mark for Review &amp; Next</button>
+        <button class="btn grey" id="clearBtn">Clear Response</button>
+        <button class="btn grey" id="prevBtn">Previous</button>
+        <button class="btn push" id="saveBtn">Save &amp; Next</button>
+      </div>
+    </div>
+    <aside class="right">
+      <div class="cand"><div class="avatar" aria-hidden="true">👩‍🎓</div><div><b id="candId"></b><br><span class="mut">Candidate</span></div></div>
+      <div class="legend" id="legend"></div>
+      <div class="pal" id="palette"></div>
+      <div class="sub"><button class="btn green" id="submitBtn">Submit</button></div>
+    </aside>
+  </div>
+</div>
+
+<!-- calculator -->
+<div id="calc" class="hide" role="dialog" aria-label="Scientific calculator">
+  <div class="ttl" id="calcDrag"><span>Scientific Calculator</span><button id="calcClose" aria-label="Close calculator">✕</button></div>
+  <div id="cexpr"></div><div id="cout">0</div>
+  <div class="cgrid" id="cgrid"></div>
+</div>
+
+<!-- generic modal -->
+<div id="modal" class="modal hide"><div class="box" id="modalBox"></div></div>
+
+<!-- 4. Results -->
+<section id="results" class="res hide"></section>
+
+<script src="data.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const show = (...ids) => ['login','instr','examWrap','results'].forEach(i => $(i).classList.toggle('hide', !ids.includes(i)));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LETTERS = ['A','B','C','D'];
+let EX = null, S = null, candidate = '', timerId = null, shownAt = 0;
+const storeKey = () => `gate-mock:${EXAM_DATA.test}:${candidate}`;
+const persist = () => localStorage.setItem(storeKey(), JSON.stringify(S));
+
+// ---------- login / decryption ----------
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function decrypt(id, pwd) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(id.toUpperCase() + '|' + pwd), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(EXAM_DATA.salt), iterations:200000, hash:'SHA-256'},
+    base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(EXAM_DATA.iv)}, key, b64(EXAM_DATA.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  $('loginErr').textContent = ''; $('loginBtn').disabled = true; $('loginBtn').textContent = 'Checking...';
+  try {
+    const id = $('uid').value.trim();
+    EX = await decrypt(id, $('pwd').value);
+    candidate = id.toUpperCase();
+    $('candId').textContent = candidate;
+    $('hdrRight').textContent = candidate;
+    $('testName').innerHTML = '<b>' + esc(EX.title) + '</b>';
+    const saved = JSON.parse(localStorage.getItem(storeKey()) || 'null');
+    if (saved && saved.submitted) { S = saved; return renderResults(); }
+    if (saved) { S = saved; return startExam(); }
+    show('instr');
+  } catch (err) {
+    $('loginErr').textContent = 'Invalid Candidate ID or Password.';
+  } finally { $('loginBtn').disabled = false; $('loginBtn').textContent = 'Sign In'; }
+};
+$('agree').onchange = e => $('beginBtn').disabled = !e.target.checked;
+$('beginBtn').onclick = () => {
+  const n = EX.questions.length;
+  S = { deadline: Date.now() + EX.minutes * 60000, startedAt: Date.now(), cur: 0,
+        status: Array(n).fill('nv'), ans: Array(n).fill(null), time: Array(n).fill(0), visits: Array(n).fill(0), changes: Array(n).fill(0) };
+  startExam();
+};
+
+// ---------- exam ----------
+let draft = null; // current unsaved selection for the displayed question
+function startExam() {
+  show('examWrap');
+  window.onbeforeunload = e => { e.preventDefault(); e.returnValue = ''; };
+  tick(); timerId = setInterval(tick, 1000);
+  go(S.cur, true);
+}
+function tick() {
+  const left = Math.max(0, S.deadline - Date.now());
+  const h = Math.floor(left / 3600000), m = Math.floor(left / 60000) % 60, s = Math.floor(left / 1000) % 60;
+  $('timer').textContent = `Time Left: ${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  $('timer').classList.toggle('low', left < 5 * 60000);
+  if (left === 0) { closeModal(); finish(true); }
+}
+function accTime() { if (shownAt) S.time[S.cur] += Math.round((Date.now() - shownAt) / 1000); shownAt = Date.now(); }
+function go(i, first) {
+  if (!first) accTime(); else shownAt = Date.now();
+  S.cur = i;
+  if (S.status[i] === 'nv') S.status[i] = 'na';
+  S.visits[i]++;
+  draft = S.ans[i] == null ? null : JSON.parse(JSON.stringify(S.ans[i]));
+  renderQ(); renderPalette(); persist();
+}
+function renderQ() {
+  const q = EX.questions[S.cur], i = S.cur;
+  const neg = q.type === 'MCQ' ? (q.marks === 1 ? '−1/3' : '−2/3') : '0';
+  $('qno').textContent = `Question No. ${i + 1}`;
+  $('qmeta').textContent = `${q.type}  |  Marks: +${q.marks}  |  Negative: ${neg}`;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.sec === q.sec));
+  let h = `<div>${q.q}</div>`;
+  if (q.type === 'NAT') {
+    h += `<div class="nat" style="margin-top:14px"><input id="natIn" readonly aria-label="Numerical answer" value="${esc(draft ?? '')}">
+      <div class="keypad">${['7','8','9','4','5','6','1','2','3','0','.','-'].map(k => `<button data-k="${k}">${k}</button>`).join('')}
+      <button class="wide" data-k="bk">Backspace</button><button class="wide" data-k="clr">Clear All</button></div></div>`;
+  } else {
+    const multi = q.type === 'MSQ';
+    h += q.opts.map((o, k) => {
+      const L = LETTERS[k], on = multi ? (draft || []).includes(L) : draft === L;
+      return `<label class="opt"><input type="${multi ? 'checkbox' : 'radio'}" name="opt" value="${L}" ${on ? 'checked' : ''}><span><b>(${L})</b> ${o}</span></label>`;
+    }).join('');
+  }
+  $('qbody').innerHTML = h; $('qbody').scrollTop = 0;
+  if (q.type === 'NAT') {
+    $('qbody').querySelectorAll('.keypad button').forEach(b => b.onclick = () => {
+      let v = $('natIn').value; const k = b.dataset.k;
+      if (k === 'bk') v = v.slice(0, -1); else if (k === 'clr') v = '';
+      else if (k === '-') v = v.startsWith('-') ? v.slice(1) : '-' + v;
+      else if (k === '.') { if (!v.includes('.')) v += v === '' || v === '-' ? '0.' : '.'; }
+      else if (v.replace(/[-.]/g, '').length < 12) v += k;
+      $('natIn').value = v; draft = v === '' ? null : v;
+    });
+  } else {
+    $('qbody').querySelectorAll('input[name=opt]').forEach(inp => inp.onchange = () => {
+      const sel = [...$('qbody').querySelectorAll('input[name=opt]:checked')].map(x => x.value);
+      draft = q.type === 'MSQ' ? (sel.length ? sel : null) : (sel[0] || null);
+    });
+  }
+}
+function hasValue(v) { return v != null && !(typeof v === 'string' && (v === '' || v === '-' || isNaN(Number(v)))); }
+function commit(mark) {
+  const i = S.cur, q = EX.questions[i];
+  let v = draft;
+  if (q.type === 'NAT' && v != null && !hasValue(v)) v = null;
+  if (JSON.stringify(v) !== JSON.stringify(S.ans[i]) && S.ans[i] != null) S.changes[i]++;
+  S.ans[i] = v;
+  S.status[i] = v != null ? (mark ? 'amr' : 'a') : (mark ? 'mr' : 'na');
+  go(Math.min(i + 1, EX.questions.length - 1));
+}
+$('saveBtn').onclick = () => commit(false);
+$('markBtn').onclick = () => commit(true);
+$('prevBtn').onclick = () => go(Math.max(0, S.cur - 1));
+$('clearBtn').onclick = () => { draft = null; S.ans[S.cur] = null; S.status[S.cur] = 'na'; renderQ(); renderPalette(); persist(); };
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => go(EX.questions.findIndex(q => q.sec === t.dataset.sec)));
+
+const STAT = { nv:'Not Visited', na:'Not Answered', a:'Answered', mr:'Marked for Review', amr:'Answered & Marked for Review' };
+function counts(filter) {
+  const c = { nv:0, na:0, a:0, mr:0, amr:0 };
+  S.status.forEach((s, i) => { if (!filter || filter(EX.questions[i])) c[s]++; });
+  return c;
+}
+function renderPalette() {
+  const sec = EX.questions[S.cur].sec, c = counts(q => q.sec === sec);
+  $('legend').innerHTML = Object.keys(STAT).map(k => `<div><span class="q ${k}">${c[k]}</span>${STAT[k]}</div>`).join('');
+  let h = `<h4>${sec === 'GA' ? 'General Aptitude' : 'Technical (CS)'}</h4>`;
+  EX.questions.forEach((q, i) => {
+    if (q.sec !== sec) return;
+    h += `<button class="q ${S.status[i]} ${i === S.cur ? 'cur' : ''}" data-i="${i}" aria-label="Question ${i + 1}, ${STAT[S.status[i]]}">${i + 1}</button>`;
+  });
+  $('palette').innerHTML = h;
+  $('palette').querySelectorAll('button').forEach(b => b.onclick = () => go(+b.dataset.i));
+}
+
+// ---------- modals ----------
+function openModal(html) { $('modalBox').innerHTML = html; $('modal').classList.remove('hide'); }
+function closeModal() { $('modal').classList.add('hide'); }
+$('instrBtn').onclick = () => openModal($('instr').querySelector('ol').outerHTML + '<button class="btn" onclick="closeModal()">Close</button>');
+$('submitBtn').onclick = () => {
+  const row = (name, f) => { const c = counts(f), n = Object.values(c).reduce((a, b) => a + b, 0);
+    return `<tr><td>${name}</td><td>${n}</td><td>${c.a}</td><td>${c.na}</td><td>${c.mr}</td><td>${c.amr}</td><td>${c.nv}</td></tr>`; };
+  openModal(`<h3>Exam Summary</h3><table><tr><th>Section</th><th>Questions</th><th>Answered</th><th>Not answered</th><th>Marked</th><th>Answered &amp; marked</th><th>Not visited</th></tr>
+    ${row('General Aptitude', q => q.sec === 'GA')}${row('Technical (CS)', q => q.sec === 'CS')}</table>
+    <p>Are you sure you want to submit? <b>You will not be able to change your answers after this.</b></p>
+    <button class="btn green" id="confirmSubmit">Yes, Submit</button> <button class="btn grey" onclick="closeModal()">No, go back</button>`);
+  $('confirmSubmit').onclick = () => { closeModal(); finish(false); };
+};
+
+// ---------- calculator ----------
+(function calc() {
+  const keys = [['sin','sin('],['cos','cos('],['tan','tan('],['log','log('],['ln','ln('],
+    ['√','sqrt('],['x²','^2'],['xʸ','^'],['1/x','1/('],['n!','!'],
+    ['π','π'],['e','e'],['(','('],[')',')'],['%','%'],
+    ['7','7'],['8','8'],['9','9'],['÷','÷'],['⌫','BK'],
+    ['4','4'],['5','5'],['6','6'],['×','×'],['C','C'],
+    ['1','1'],['2','2'],['3','3'],['−','−'],['Ans','Ans'],
+    ['0','0'],['.','.'],['±','neg('],['+','+'],['=','=']];
+  let expr = '', ans = 0;
+  const fact = n => { if (n < 0 || n % 1 || n > 170) return NaN; let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; };
+  // Input only comes from these buttons, so the translated string is a closed arithmetic grammar.
+  // constant e first, before Ans can inject numbers like 1e-7
+  const toJs = s => s.replace(/(^|[^a-z])e/g, '$1(Math.E)').replace(/Ans/g, `(${ans})`).replace(/π/g, '(Math.PI)')
+    .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/\^/g, '**').replace(/%/g, '/100')
+    .replace(/sin\(/g, 'D(Math.sin,').replace(/cos\(/g, 'D(Math.cos,').replace(/tan\(/g, 'D(Math.tan,')
+    .replace(/log\(/g, 'Math.log10(').replace(/ln\(/g, 'Math.log(').replace(/sqrt\(/g, 'Math.sqrt(').replace(/neg\(/g, '-(')
+    .replace(/(\d+(?:\.\d+)?|\([^()]*\))!/g, 'F($1)');
+  const D = (f, x) => f(x * Math.PI / 180);
+  $('cgrid').innerHTML = keys.map(([l, v]) => `<button data-v="${esc(v)}" class="${'+−×÷^'.includes(v) ? 'op' : v === '=' ? 'eq' : ''}">${l}</button>`).join('');
+  $('cgrid').onclick = e => {
+    const v = e.target.dataset && e.target.dataset.v; if (!v) return;
+    if (v === 'C') { expr = ''; $('cout').textContent = '0'; }
+    else if (v === 'BK') expr = expr.replace(/(sin\(|cos\(|tan\(|log\(|ln\(|sqrt\(|neg\(|Ans|.)$/, '');
+    else if (v === '=') {
+      try {
+        let js = toJs(expr); const open = (js.match(/\(/g) || []).length - (js.match(/\)/g) || []).length;
+        js += ')'.repeat(Math.max(0, open));
+        const r = Function('D', 'F', `return (${js})`)(D, fact);
+        if (!isFinite(r)) throw 0;
+        ans = +r.toPrecision(12); $('cout').textContent = ans; expr = '';
+      } catch { $('cout').textContent = 'Error'; }
+    } else expr += v;
+    $('cexpr').textContent = expr.replace(/sqrt\(/g, '√(').replace(/neg\(/g, '−(');
+  };
+  $('calcBtn').onclick = () => $('calc').classList.toggle('hide');
+  $('calcClose').onclick = () => $('calc').classList.add('hide');
+  let dx, dy; $('calcDrag').onmousedown = e => { dx = e.clientX - $('calc').offsetLeft; dy = e.clientY - $('calc').offsetTop;
+    document.onmousemove = m => { $('calc').style.left = (m.clientX - dx) + 'px'; $('calc').style.top = (m.clientY - dy) + 'px'; };
+    document.onmouseup = () => document.onmousemove = null; };
+})();
+
+// ---------- grading ----------
+function grade(q, v) {
+  if (v == null) return { att:false, ok:false, got:0 };
+  let ok;
+  if (q.type === 'MCQ') ok = v === q.ans;
+  else if (q.type === 'MSQ') ok = [...v].sort().join() === [...q.ans].sort().join();
+  else { const x = Number(v); ok = x >= q.ans[0] - 1e-9 && x <= q.ans[1] + 1e-9; }
+  const got = ok ? q.marks : (q.type === 'MCQ' ? -q.marks / 3 : 0);
+  return { att:true, ok, got };
+}
+const fmtAns = (q, v) => v == null ? '—' : Array.isArray(v) ? v.join(', ') : String(v);
+const keyAns = q => q.type === 'NAT' ? (q.ans[0] === q.ans[1] ? q.ans[0] : `${q.ans[0]} to ${q.ans[1]}`) : [].concat(q.ans).join(', ');
+const r2 = x => Math.round(x * 100) / 100;
+
+function finish(auto) {
+  accTime(); clearInterval(timerId); window.onbeforeunload = null;
+  $('calc').classList.add('hide');
+  S.submitted = true; S.auto = auto; S.submittedAt = Date.now();
+  persist();
+  renderResults(true);
+}
+
+function analyse() {
+  const rows = EX.questions.map((q, i) => ({ n:i + 1, q, v:S.ans[i], st:S.status[i], t:S.time[i], ch:S.changes[i], ...grade(q, S.ans[i]) }));
+  const by = key => { const m = {}; rows.forEach(r => { const k = key(r); (m[k] = m[k] || []).push(r); }); return m; };
+  const agg = list => { const att = list.filter(r => r.att), ok = att.filter(r => r.ok);
+    return { n:list.length, att:att.length, ok:ok.length, wrong:att.length - ok.length,
+      score:r2(list.reduce((a, r) => a + r.got, 0)), max:list.reduce((a, r) => a + r.q.marks, 0),
+      neg:r2(list.reduce((a, r) => a + Math.min(0, r.got), 0)), time:list.reduce((a, r) => a + r.t, 0) }; };
+  return { rows, total:agg(rows), bySubj:by(r => r.q.subj), byType:by(r => r.q.type), bySec:by(r => r.q.sec), agg };
+}
+
+function renderResults(justSubmitted) {
+  show('results');
+  const A = analyse(), T = A.total, mins = Math.round(((S.submittedAt || Date.now()) - S.startedAt) / 60000);
+  const pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '—';
+  const subjRows = Object.entries(A.bySubj).map(([s, l]) => [s, A.agg(l)]).sort((a, b) => a[1].score / a[1].max - b[1].score / b[1].max);
+  const weak = A.rows.filter(r => !r.ok).map(r => `${r.q.subj}: ${r.q.topic}`);
+  const weakUnique = [...new Set(weak)];
+  const tips = [];
+  if (T.neg <= -2) tips.push(`You lost <b>${-T.neg}</b> marks to negative marking. On MCQs, answer only if you can eliminate at least 2 options.`);
+  const skipped = T.n - T.att; if (skipped > 15) tips.push(`<b>${skipped}</b> questions were left unanswered. Make a fast first pass over all 1-mark questions, and remember that NAT/MSQ guesses cost nothing.`);
+  subjRows.filter(([, a]) => a.score / a.max < 0.5).forEach(([s, a]) => tips.push(`<b>${esc(s)}</b>: ${a.score}/${a.max}. Revise the topics listed below for this subject before the next mock.`));
+  if (!tips.length) tips.push('Strong attempt. Focus on the specific topics you got wrong below.');
+
+  let h = `<h2>Result: ${esc(EX.title)}</h2>
+  <p class="mut">Candidate ${esc(candidate)} · ${S.auto ? 'Auto-submitted when time ran out' : 'Submitted'} after ${mins} min · <span id="sendStatus"></span></p>
+  <div class="kpis">
+    <div class="kpi"><b>${T.score} / 100</b>Total score</div>
+    <div class="kpi"><b>${T.att} / ${T.n}</b>Attempted</div>
+    <div class="kpi"><b class="ok">${T.ok}</b>Correct</div>
+    <div class="kpi"><b class="bad">${T.wrong}</b>Wrong</div>
+    <div class="kpi"><b>${pct(T.ok, T.att)}</b>Accuracy</div>
+    <div class="kpi"><b class="bad">${T.neg}</b>Negative marks</div>
+  </div>
+  <h3>What to work on</h3><ul>${tips.map(t => `<li>${t}</li>`).join('')}</ul>
+  <h3>Subject-wise (weakest first)</h3>
+  <table><tr><th>Subject</th><th>Score</th><th>Attempted</th><th>Correct</th><th>Wrong</th><th>Accuracy</th><th>Avg time / question</th></tr>
+  ${subjRows.map(([s, a]) => `<tr><td>${esc(s)}</td><td>${a.score} / ${a.max}</td><td>${a.att}/${a.n}</td><td>${a.ok}</td><td>${a.wrong}</td><td>${pct(a.ok, a.att)}</td><td>${Math.round(a.time / a.n)} s</td></tr>`).join('')}</table>
+  <h3>By question type</h3>
+  <table><tr><th>Type</th><th>Score</th><th>Attempted</th><th>Correct</th><th>Accuracy</th></tr>
+  ${Object.entries(A.byType).map(([t, l]) => { const a = A.agg(l); return `<tr><td>${t}</td><td>${a.score} / ${a.max}</td><td>${a.att}/${a.n}</td><td>${a.ok}</td><td>${pct(a.ok, a.att)}</td></tr>`; }).join('')}</table>
+  <h3>Topics to revise (${weakUnique.length})</h3><p>${weakUnique.map(esc).join(' · ') || 'None — excellent!'}</p>
+  <h3>Question-wise review</h3>`;
+  h += A.rows.map(r => `<details><summary>Q${r.n} · ${esc(r.q.subj)} · ${r.q.type} · ${r.q.marks}m —
+      ${!r.att ? '<span class="mut">Not attempted</span>' : r.ok ? `<span class="ok">Correct (+${r.q.marks})</span>` : `<span class="bad">Wrong (${r2(r.got)})</span>`} · ${r.t}s</summary>
+      <div style="margin-top:8px">${r.q.q}</div>
+      ${r.q.opts ? '<ol type="A">' + r.q.opts.map(o => `<li>${o}</li>`).join('') + '</ol>' : ''}
+      <p>Your answer: <b>${esc(fmtAns(r.q, r.v))}</b> · Correct answer: <b>${esc(keyAns(r.q))}</b></p>
+      <p><i>Solution:</i> ${esc(r.q.sol)}</p></details>`).join('');
+  h += `<p style="margin:20px 0"><button class="btn grey" id="dlBtn">Download result file</button></p>`;
+  $('results').innerHTML = h;
+
+  const payload = {
+    candidate, test:EXAM_DATA.test, title:EX.title, submittedAt:new Date(S.submittedAt || Date.now()).toISOString(), auto:!!S.auto, minutesUsed:mins,
+    score:T.score, attempted:T.att, correct:T.ok, wrong:T.wrong, negative:T.neg,
+    subjects:Object.fromEntries(subjRows),
+    questions:A.rows.map(r => ({ n:r.n, sec:r.q.sec, subj:r.q.subj, topic:r.q.topic, type:r.q.type, marks:r.q.marks,
+      status:r.st, answer:fmtAns(r.q, r.v), key:String(keyAns(r.q)), correct:r.ok, attempted:r.att, got:r2(r.got), seconds:r.t, visits:S.visits[r.n - 1], changes:S.changes[r.n - 1] }))
+  };
+  $('dlBtn').onclick = () => { const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 1)], { type:'application/json' }));
+    a.download = `gate-${EXAM_DATA.test}-${candidate}.json`; a.click(); };
+  sendResult(payload);
+}
+
+async function sendResult(payload) {
+  const st = $('sendStatus');
+  if (!EX.resultUrl) { st.textContent = 'Result saved on this device.'; return; }
+  if (S.sent) { st.textContent = 'Result sent to your mentor ✓'; return; }
+  st.textContent = 'Sending result to your mentor...';
+  try {
+    // text/plain + no-cors: Apps Script web apps don't answer CORS preflights; the response is opaque.
+    await fetch(EX.resultUrl, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain' }, body:JSON.stringify(payload) });
+    S.sent = true; persist(); st.textContent = 'Result sent to your mentor ✓';
+  } catch {
+    st.innerHTML = 'Could not send the result (no internet?). <button class="btn grey" id="retrySend">Retry</button> or use Download below.';
+    $('retrySend').onclick = () => sendResult(payload);
+  }
+}
+</script>
+</body>
+</html>
